@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tempo de Tela</title>
+<meta name="theme-color" content="#1f2430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tela">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1b1e27;--mut:#7b8190;--bar:#1f2430;--acc:#2fbf71;--acc2:#1e88e5;--line:#e3e6ec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171e;--card:#242833;--ink:#eceef3;--mut:#9aa1b2;--line:#323747}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.bar{background:var(--bar);color:#fff;display:flex;align-items:center;gap:8px;padding:10px 12px}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--acc);display:grid;place-items:center;font-size:17px;flex:none}
+.tit{flex:1;min-width:0;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{background:none;border:0;color:#fff;font-size:20px;padding:6px 6px}
+.lk{font-size:12px;color:#cfd4e2;border:1px solid #4a5163;border-radius:16px;padding:5px 9px;text-decoration:none;white-space:nowrap}
+.tabs{display:flex;background:var(--bar)}
+.tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:#aab0bf;padding:12px 0;font-weight:700;letter-spacing:.05em;font-size:14px}
+.tabs button.on{color:#fff;border-color:var(--acc)}
+main{flex:1;overflow:auto;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.cartao{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.cartao h3{margin:0 0 8px;font-size:16px}
+.nota{font-size:13px;color:var(--mut);margin:0 0 10px}
+label{font-size:13px;color:var(--mut);display:block}
+input[type=text],input[type=date],input[type=number]{width:100%;font:inherit;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:4px 0 12px}
+.hm{display:flex;gap:8px;align-items:center}
+.hm input{margin-bottom:12px;text-align:center}
+.hm span{margin-bottom:12px;color:var(--mut)}
+.btn{background:var(--acc);color:#10241a;border:0;border-radius:12px;padding:13px 16px;font-weight:700}
+.btn.s{background:var(--line);color:var(--ink)}
+.btn.r{background:#e53935;color:#fff}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.nav button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14px}
+.nav b{text-align:center;font-size:14px;flex:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m{background:var(--bg);border-radius:12px;padding:10px}
+.m small{display:block;color:var(--mut);font-size:12px}
+.m b{font-size:18px}
+svg{width:100%;height:auto;display:block}
+.lbl{fill:var(--mut);font-size:11px}
+.val{fill:var(--ink);font-size:11px;font-weight:700}
+.h{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.h:first-child{border-top:0}
+.h .t{flex:1;min-width:0}
+.h .t small{color:var(--mut);display:block}
+.mini{padding:8px 12px;border-radius:10px;font-size:15px}
+.msg{color:var(--mut);text-align:center;padding:20px}
+.fundo{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.folha{background:var(--card);width:100%;max-width:560px;max-height:90%;overflow:auto;border-radius:18px 18px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.folha h3{margin:0 0 10px}
+textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:4px 0 10px}
+.fl{display:flex;gap:8px}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="logo">📱</div>
+  <div class="tit">Tempo de Tela</div>
+  <a class="lk" id="lkAgenda" href="Estudos_2.html">📚 Agenda</a>
+  <a class="lk" id="lkHabitos" href="Hábitos.html">🔥 Hábitos</a>
+  <button class="ib" id="bBackup" title="Backup">⟳</button>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-t="reg" class="on">REGISTRAR</button><button data-t="graf">GRÁFICOS</button><button data-t="his">HISTÓRICO</button>
+</nav>
+<main id="main"></main>
+<div class="fundo" id="fundo"><div class="folha" id="folha"></div></div>
+
+<script>
+const URL_AGENDA='Estudos_2.html';
+const URL_HABITOS='Hábitos.html';
+const CHAVE='tempo_de_tela_v1';
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const SEM=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pdata=s=>{const p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])};
+const somar=(s,n)=>{const d=pdata(s);d.setDate(d.getDate()+n);return dstr(d)};
+const br=s=>{const p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0]};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const curto=m=>Math.floor(m/60)+'h'+pad(Math.round(m%60));
+const longo=m=>Math.floor(m/60)+'h '+pad(Math.round(m%60))+'m';
+const HOJE=dstr(new Date());
+let S=null;
+try{S=JSON.parse(localStorage.getItem(CHAVE))}catch(e){}
+if(!S||!S.reg)S=exemplo();
+function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(S))}catch(e){}}
+function exemplo(){
+  const tela=[372,410,355,298,440,520,480,390,365,342,420,310,505,450],app=[95,120,80,60,140,185,160,105,90,75,130,70,175,150],reg={};
+  for(let i=1;i<=14;i++)reg[somar(HOJE,-i)]={t:tela[i-1],a:app[i-1]};
+  return{app:'YouTube',reg};
+}
+
+let tela={aba:'reg',data:HOJE,semana:semanaIni(HOJE),mes:HOJE.slice(0,7)};
+function semanaIni(k){return somar(k,-pdata(k).getDay())}
+
+/* ---------- Médias ---------- */
+function media(chaves,campo){
+  const v=chaves.filter(k=>S.reg[k]&&S.reg[k][campo]!=null).map(k=>S.reg[k][campo]);
+  return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
+}
+const fm=v=>v==null?'–':longo(v)+' / dia';
+
+/* ---------- Telas ---------- */
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tela.aba));
+  if(tela.aba==='reg')renderReg();else if(tela.aba==='graf')renderGraf();else renderHis();
+}
+
+function renderReg(){
+  const r=S.reg[tela.data]||{t:0,a:0};
+  $('#main').innerHTML=
+    '<div class="cartao"><h3>Lançar o dia</h3><p class="nota">No celular, abra <b>Configurações › Bem-Estar Digital</b> (Android) ou <b>Tempo de Uso</b> (iPhone), toque no gráfico do dia e copie o total de tela e o tempo do aplicativo.</p>'+
+    '<label>Data</label><input type="date" id="rd" max="'+HOJE+'" value="'+tela.data+'">'+
+    '<label>Tempo de tela total</label><div class="hm"><input type="number" id="th" min="0" max="24" inputmode="numeric" value="'+Math.floor(r.t/60)+'"><span>h</span><input type="number" id="tm" min="0" max="59" inputmode="numeric" value="'+(r.t%60)+'"><span>min</span></div>'+
+    '<label>Aplicativo monitorado</label><input type="text" id="an" value="'+esc(S.app)+'" placeholder="Ex.: YouTube, Instagram, TikTok">'+
+    '<label>Tempo no aplicativo</label><div class="hm"><input type="number" id="ah" min="0" max="24" inputmode="numeric" value="'+Math.floor(r.a/60)+'"><span>h</span><input type="number" id="am" min="0" max="59" inputmode="numeric" value="'+(r.a%60)+'"><span>min</span></div>'+
+    '<button class="btn" id="rs" style="width:100%">Salvar registro</button></div><div id="resumo"></div>';
+  $('#rd').onchange=e=>{if(e.target.value){tela.data=e.target.value;renderReg()}};
+  $('#rs').onclick=()=>{
+    const n=v=>Math.max(0,parseInt(v,10)||0);
+    const t=Math.min(1440,n($('#th').value)*60+n($('#tm').value)),a=Math.min(1440,n($('#ah').value)*60+n($('#am').value));
+    if(a>t&&!confirm('O aplicativo ('+longo(a)+') tem mais tempo que a tela total ('+longo(t)+'). Salvar mesmo assim?'))return;
+    S.app=$('#an').value.trim()||'Aplicativo';
+    S.reg[$('#rd').value||tela.data]={t,a};tela.data=$('#rd').value||tela.data;
+    salvar();renderReg();
+  };
+  const x=S.reg[tela.data];
+  $('#resumo').innerHTML=x?'<div class="cartao"><h3>Resumo de '+br(tela.data)+'</h3><div class="grid"><div class="m"><small>Tela total</small><b>'+longo(x.t)+'</b></div><div class="m"><small>'+esc(S.app)+'</small><b>'+longo(x.a)+'</b></div><div class="m" style="grid-column:span 2"><small>Parte do app no tempo de tela</small><b>'+(x.t?Math.round(x.a/x.t*100):0)+'%</b></div></div></div>':'<div class="msg">Sem registro em '+br(tela.data)+'.</div>';
+}
+
+function grafico(titulo,campo,cor,chaves){
+  const vals=chaves.map(k=>S.reg[k]?S.reg[k][campo]:null);
+  const max=Math.max(60,Math.ceil(Math.max(0,...vals.map(v=>v||0))/60)*60);
+  const W=340,H=200,bx=14,bt=22,bb=26,aw=(W-bx*2)/7,ah=H-bt-bb;
+  const ms=vals.filter(v=>v!=null),med=ms.length?ms.reduce((a,b)=>a+b,0)/ms.length:null;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(titulo)+'">';
+  for(let g=0;g<=max;g+=Math.max(60,Math.round(max/3/60)*60)){const y=bt+ah-g/max*ah;s+='<line x1="'+bx+'" x2="'+(W-bx)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/>'}
+  vals.forEach((v,i)=>{
+    const x=bx+i*aw+aw*.15,w=aw*.7,hh=v?v/max*ah:0,y=bt+ah-hh;
+    s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" rx="5" fill="'+cor+'"'+(chaves[i]===HOJE?' opacity=".7"':'')+'/>';
+    if(v!=null)s+='<text class="val" x="'+(x+w/2)+'" y="'+(y-5)+'" text-anchor="middle">'+curto(v)+'</text>';
+    s+='<text class="lbl" x="'+(x+w/2)+'" y="'+(H-8)+'" text-anchor="middle">'+SEM[i]+'</text>';
+  });
+  if(med!=null){const y=bt+ah-med/max*ah;s+='<line x1="'+bx+'" x2="'+(W-bx)+'" y1="'+y+'" y2="'+y+'" stroke="#e53935" stroke-width="1.5" stroke-dasharray="5 4"/><text class="lbl" x="'+(W-bx)+'" y="'+(y-4)+'" text-anchor="end" style="fill:#e53935">média '+curto(med)+'</text>'}
+  return '<div class="cartao"><h3>'+titulo+'</h3>'+s+'</svg></div>';
+}
+
+function renderGraf(){
+  const sem=[0,1,2,3,4,5,6].map(i=>somar(tela.semana,i)),fim=sem[6];
+  const [my,mm]=tela.mes.split('-').map(Number),nd=new Date(my,mm,0).getDate();
+  const dias=[];for(let d=1;d<=nd;d++)dias.push(my+'-'+pad(mm)+'-'+pad(d));
+  const mt=media(dias,'t'),ma=media(dias,'a'),st=media(sem,'t'),sa=media(sem,'a');
+  const parte=(a,t)=>a!=null&&t?Math.round(a/t*100)+'%':'–';
+  $('#main').innerHTML=
+    '<div class="nav"><button id="sa">‹ Anterior</button><b>'+(tela.semana===semanaIni(HOJE)?'Semana atual':'Semana')+'<br><span style="font-weight:400;color:var(--mut)">'+br(tela.semana).slice(0,5)+' a '+br(fim).slice(0,5)+'</span></b><button id="sp">Próxima ›</button></div>'+
+    grafico('Tempo de tela geral','t','var(--acc)',sem)+grafico('Aplicativo: '+esc(S.app),'a','var(--acc2)',sem)+
+    '<div class="nav"><button id="ma">‹</button><b>'+MESES[mm-1]+' '+my+'</b><button id="mp">›</button></div>'+
+    '<div class="cartao"><h3>Médias</h3><div class="grid">'+
+    '<div class="m"><small>Tela · semana</small><b>'+fm(st)+'</b></div><div class="m"><small>Tela · mês</small><b>'+fm(mt)+'</b></div>'+
+    '<div class="m"><small>'+esc(S.app)+' · semana</small><b>'+fm(sa)+'</b></div><div class="m"><small>'+esc(S.app)+' · mês</small><b>'+fm(ma)+'</b></div>'+
+    '<div class="m"><small>Parte do app · semana</small><b>'+parte(sa,st)+'</b></div><div class="m"><small>Parte do app · mês</small><b>'+parte(ma,mt)+'</b></div></div>'+
+    '<p class="nota" style="margin-top:10px">As médias consideram apenas os dias com registro.</p></div>';
+  $('#sa').onclick=()=>{tela.semana=somar(tela.semana,-7);render()};
+  $('#sp').onclick=()=>{tela.semana=somar(tela.semana,7);render()};
+  const mes=n=>{const d=new Date(my,mm-1+n,1);tela.mes=d.getFullYear()+'-'+pad(d.getMonth()+1);render()};
+  $('#ma').onclick=()=>mes(-1);$('#mp').onclick=()=>mes(1);
+}
+
+function renderHis(){
+  const ks=Object.keys(S.reg).sort().reverse();
+  $('#main').innerHTML='<div class="cartao"><h3>Registros ('+ks.length+')</h3>'+(ks.length?ks.map(k=>'<div class="h"><div class="t"><b>'+br(k)+'</b><small>Tela '+longo(S.reg[k].t)+' · '+esc(S.app)+' '+longo(S.reg[k].a)+'</small></div><button class="btn s mini ed" data-k="'+k+'" aria-label="Editar">✎</button><button class="btn r mini ex" data-k="'+k+'" aria-label="Excluir">🗑</button></div>').join(''):'<div class="msg">Nenhum registro. Use a aba Registrar.</div>')+'</div>';
+  document.querySelectorAll('.ed').forEach(b=>b.onclick=()=>{tela.data=b.dataset.k;tela.aba='reg';render()});
+  document.querySelectorAll('.ex').forEach(b=>b.onclick=()=>{if(confirm('Excluir o registro de '+br(b.dataset.k)+'?')){delete S.reg[b.dataset.k];salvar();render()}});
+}
+
+/* ---------- Janela e backup ---------- */
+function abrir(h){$('#folha').innerHTML=h;$('#fundo').style.display='flex'}
+function fechar(){$('#fundo').style.display='none'}
+$('#fundo').onclick=e=>{if(e.target.id==='fundo')fechar()};
+function abrirBackup(){
+  abrir('<h3>Backup</h3><label>Copie este texto e guarde em local seguro (ou baixe o arquivo)</label><textarea id="bt" rows="6" readonly>'+esc(JSON.stringify(S))+'</textarea>'+
+    '<div class="fl" style="margin-bottom:14px"><button class="btn s" id="bc" style="flex:1">Copiar</button><button class="btn s" id="bd" style="flex:1">Baixar .json</button></div>'+
+    '<label>Restaurar: cole aqui um backup</label><textarea id="br" rows="4"></textarea>'+
+    '<div class="fl"><button class="btn s" id="bf" style="flex:1">Fechar</button><button class="btn" id="bs" style="flex:1">Restaurar</button></div>');
+  $('#bf').onclick=fechar;
+  $('#bc').onclick=()=>{$('#bt').select();try{document.execCommand('copy')}catch(e){}};
+  $('#bd').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='backup-tempo-de-tela.json';document.body.appendChild(a);a.click();a.remove()}catch(e){}};
+  $('#bs').onclick=()=>{try{const n=JSON.parse($('#br').value);if(!n.reg)throw 0;if(!confirm('Substituir os dados atuais pelo backup?'))return;S=n;salvar();fechar();render()}catch(e){alert('Backup inválido.')}};
+}
+
+function irPara(url){window.location.href=encodeURI(url)}
+
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tela.aba=b.dataset.t;render()});
+$('#bBackup').onclick=abrirBackup;
+$('#lkAgenda').href=encodeURI(URL_AGENDA);
+$('#lkAgenda').onclick=e=>{e.preventDefault();irPara(URL_AGENDA)};
+$('#lkHabitos').href=encodeURI(URL_HABITOS);
+$('#lkHabitos').onclick=e=>{e.preventDefault();irPara(URL_HABITOS)};
+render();
+</script>
+</body>
+</html>
