@@ -250,12 +250,20 @@ function abrir(h){$('#folha').innerHTML=h;$('#fundo').style.display='flex'}
 function fechar(){$('#fundo').style.display='none'}
 $('#fundo').onclick=e=>{if(e.target.id==='fundo')fechar()};
 
+function reiniciar(){
+  if(!confirm('Reiniciar os dados dos HÁBITOS? Isso apaga hábitos e histórico e volta aos exemplos iniciais. As outras páginas não são afetadas.'))return;
+  try{localStorage.removeItem(CHAVE)}catch(e){}
+  S=exemplo();salvar();tela.dia=HOJE;fechar();render();
+}
+
 function abrirBackup(){
   abrir('<h3>Backup</h3><label>Copie este texto e guarde em local seguro (ou baixe o arquivo)</label><textarea id="bt" rows="6" readonly>'+esc(JSON.stringify(S))+'</textarea>'+
     '<div class="fl" style="margin-bottom:14px"><button class="btn s" id="bc" style="flex:1">Copiar</button><button class="btn s" id="bd" style="flex:1">Baixar .json</button></div>'+
     '<label>Restaurar: cole aqui um backup</label><textarea id="br" rows="4"></textarea>'+
-    '<div class="fl"><button class="btn s" id="bf" style="flex:1">Fechar</button><button class="btn" id="bs" style="flex:1">Restaurar</button></div>');
+    '<div class="fl"><button class="btn s" id="bf" style="flex:1">Fechar</button><button class="btn" id="bs" style="flex:1">Restaurar</button></div>'+
+    '<button class="btn r" id="bz" style="width:100%;margin-top:14px">Reiniciar dados desta página</button>');
   $('#bf').onclick=fechar;
+  $('#bz').onclick=reiniciar;
   $('#bc').onclick=()=>{const t=$('#bt');t.select();try{document.execCommand('copy')}catch(e){}};
   $('#bd').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='backup-habitos.json';document.body.appendChild(a);a.click();a.remove()}catch(e){}};
   $('#bs').onclick=()=>{try{const n=JSON.parse($('#br').value);if(!n.habitos||!n.reg)throw 0;if(!confirm('Substituir os dados atuais pelo backup?'))return;S=n;salvar();fechar();render()}catch(e){alert('Backup inválido.')}};
