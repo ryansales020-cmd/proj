@@ -303,11 +303,18 @@ function abrirNotif(){
   $('#ne').onclick=()=>baixar('estudos.ics','text/calendar',gerarICS());
   $('#nf').onclick=fechar;
 }
+function reiniciar(){
+  if(!confirm('Reiniciar os dados da AGENDA? Isso apaga matérias, tarefas e pintura do calendário e volta aos exemplos iniciais. As outras páginas não são afetadas.'))return;
+  try{localStorage.removeItem(CHAVE)}catch(e){}
+  S=exemplo();modo=null;pincel=undefined;salvar();fechar();render();
+}
+
 function abrirBackup(){
   abrir('<h3>Backup</h3><button class="btn" id="bx" style="width:100%;margin-bottom:8px">Baixar backup (.json)</button>'+
     '<label>Restaurar: cole o conteúdo do backup</label><textarea id="bt" rows="4"></textarea>'+
-    '<button class="btn s" id="br" style="width:100%;margin-bottom:8px">Restaurar</button><button class="btn s" id="bf" style="width:100%">Fechar</button>');
+    '<button class="btn s" id="br" style="width:100%;margin-bottom:8px">Restaurar</button><button class="btn r" id="bz" style="width:100%;margin-bottom:8px">Reiniciar dados desta página</button><button class="btn s" id="bf" style="width:100%">Fechar</button>');
   $('#bx').onclick=()=>baixar('backup-estudos.json','application/json',JSON.stringify(S));
+  $('#bz').onclick=reiniciar;
   $('#br').onclick=()=>{try{const n=JSON.parse($('#bt').value);if(!n.mats||!n.dias)throw 0;S=n;salvar();fechar();render()}catch(e){alert('Backup inválido.')}};
   $('#bf').onclick=fechar;
 }
