@@ -72,13 +72,14 @@ textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px soli
 </nav>
 <main id="main"></main>
 <div class="fundo" id="fundo"><div class="folha" id="folha"></div></div>
-
+ 
 <script>
 const URL_AGENDA='index.html';
 const URL_HABITOS='Hábitos.html';
 const CHAVE='tempo_de_tela_v1';
 const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const SEM=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
+const DIAS=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
 const $=s=>document.querySelector(s);
 const pad=n=>String(n).padStart(2,'0');
 const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -96,25 +97,27 @@ function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(S))}catch(e){}}
 function exemplo(){
   const tela=[372,410,355,298,440,520,480,390,365,342,420,310,505,450],app=[95,120,80,60,140,185,160,105,90,75,130,70,175,150],reg={};
   for(let i=1;i<=14;i++)reg[somar(HOJE,-i)]={t:tela[i-1],a:app[i-1]};
-  return{app:'YouTube',reg};
+  return{app:'YouTube',reg,ini:0};
 }
-
+ 
+/* Primeiro dia da semana: 0 = domingo ... 6 = sábado (padrão: domingo) */
+const ini=()=>{const n=+S.ini;return n>=0&&n<=6?n:0};
+function semanaIni(k){return somar(k,-((pdata(k).getDay()-ini()+7)%7))}
 let tela={aba:'reg',data:HOJE,semana:semanaIni(HOJE),mes:HOJE.slice(0,7)};
-function semanaIni(k){return somar(k,-pdata(k).getDay())}
-
+ 
 /* ---------- Médias ---------- */
 function media(chaves,campo){
   const v=chaves.filter(k=>S.reg[k]&&S.reg[k][campo]!=null).map(k=>S.reg[k][campo]);
   return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
 }
 const fm=v=>v==null?'–':longo(v)+' / dia';
-
+ 
 /* ---------- Telas ---------- */
 function render(){
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tela.aba));
   if(tela.aba==='reg')renderReg();else if(tela.aba==='graf')renderGraf();else renderHis();
 }
-
+ 
 function renderReg(){
   const r=S.reg[tela.data]||{t:0,a:0};
   $('#main').innerHTML=
@@ -136,7 +139,7 @@ function renderReg(){
   const x=S.reg[tela.data];
   $('#resumo').innerHTML=x?'<div class="cartao"><h3>Resumo de '+br(tela.data)+'</h3><div class="grid"><div class="m"><small>Tela total</small><b>'+longo(x.t)+'</b></div><div class="m"><small>'+esc(S.app)+'</small><b>'+longo(x.a)+'</b></div><div class="m" style="grid-column:span 2"><small>Parte do app no tempo de tela</small><b>'+(x.t?Math.round(x.a/x.t*100):0)+'%</b></div></div></div>':'<div class="msg">Sem registro em '+br(tela.data)+'.</div>';
 }
-
+ 
 function grafico(titulo,campo,cor,chaves){
   const vals=chaves.map(k=>S.reg[k]?S.reg[k][campo]:null);
   const max=Math.max(60,Math.ceil(Math.max(0,...vals.map(v=>v||0))/60)*60);
@@ -148,12 +151,12 @@ function grafico(titulo,campo,cor,chaves){
     const x=bx+i*aw+aw*.15,w=aw*.7,hh=v?v/max*ah:0,y=bt+ah-hh;
     s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" rx="5" fill="'+cor+'"'+(chaves[i]===HOJE?' opacity=".7"':'')+'/>';
     if(v!=null)s+='<text class="val" x="'+(x+w/2)+'" y="'+(y-5)+'" text-anchor="middle">'+curto(v)+'</text>';
-    s+='<text class="lbl" x="'+(x+w/2)+'" y="'+(H-8)+'" text-anchor="middle">'+SEM[i]+'</text>';
+    s+='<text class="lbl" x="'+(x+w/2)+'" y="'+(H-8)+'" text-anchor="middle">'+SEM[pdata(chaves[i]).getDay()]+'</text>';
   });
   if(med!=null){const y=bt+ah-med/max*ah;s+='<line x1="'+bx+'" x2="'+(W-bx)+'" y1="'+y+'" y2="'+y+'" stroke="#e53935" stroke-width="1.5" stroke-dasharray="5 4"/><text class="lbl" x="'+(W-bx)+'" y="'+(y-4)+'" text-anchor="end" style="fill:#e53935">média '+curto(med)+'</text>'}
   return '<div class="cartao"><h3>'+titulo+'</h3>'+s+'</svg></div>';
 }
-
+ 
 function renderGraf(){
   const sem=[0,1,2,3,4,5,6].map(i=>somar(tela.semana,i)),fim=sem[6];
   const [my,mm]=tela.mes.split('-').map(Number),nd=new Date(my,mm,0).getDate();
@@ -162,6 +165,7 @@ function renderGraf(){
   const parte=(a,t)=>a!=null&&t?Math.round(a/t*100)+'%':'–';
   $('#main').innerHTML=
     '<div class="nav"><button id="sa">‹ Anterior</button><b>'+(tela.semana===semanaIni(HOJE)?'Semana atual':'Semana')+'<br><span style="font-weight:400;color:var(--mut)">'+br(tela.semana).slice(0,5)+' a '+br(fim).slice(0,5)+'</span></b><button id="sp">Próxima ›</button></div>'+
+    '<div class="nav"><button id="si" style="flex:1">📅 A semana começa: '+DIAS[ini()]+' ▾</button></div>'+
     grafico('Tempo de tela geral','t','var(--acc)',sem)+grafico('Aplicativo: '+esc(S.app),'a','var(--acc2)',sem)+
     '<div class="nav"><button id="ma">‹</button><b>'+MESES[mm-1]+' '+my+'</b><button id="mp">›</button></div>'+
     '<div class="cartao"><h3>Médias</h3><div class="grid">'+
@@ -171,17 +175,29 @@ function renderGraf(){
     '<p class="nota" style="margin-top:10px">As médias consideram apenas os dias com registro.</p></div>';
   $('#sa').onclick=()=>{tela.semana=somar(tela.semana,-7);render()};
   $('#sp').onclick=()=>{tela.semana=somar(tela.semana,7);render()};
+  $('#si').onclick=abrirInicio;
   const mes=n=>{const d=new Date(my,mm-1+n,1);tela.mes=d.getFullYear()+'-'+pad(d.getMonth()+1);render()};
   $('#ma').onclick=()=>mes(-1);$('#mp').onclick=()=>mes(1);
 }
-
+ 
+/* Janela para escolher o primeiro dia da semana */
+function abrirInicio(){
+  abrir('<h3>Início da semana</h3><p class="nota">Escolha o primeiro dia da semana nos gráficos e nas médias semanais.</p>'+
+    DIAS.map((n,i)=>'<button class="btn'+(i===ini()?'':' s')+' di" data-i="'+i+'" style="width:100%;margin-bottom:8px">'+n+(i===ini()?' ✓':'')+'</button>').join('')+
+    '<button class="btn s" id="if" style="width:100%;margin-top:6px">Fechar</button>');
+  $('#if').onclick=fechar;
+  document.querySelectorAll('.di').forEach(b=>b.onclick=()=>{
+    S.ini=+b.dataset.i;tela.semana=semanaIni(tela.semana);salvar();fechar();render();
+  });
+}
+ 
 function renderHis(){
   const ks=Object.keys(S.reg).sort().reverse();
   $('#main').innerHTML='<div class="cartao"><h3>Registros ('+ks.length+')</h3>'+(ks.length?ks.map(k=>'<div class="h"><div class="t"><b>'+br(k)+'</b><small>Tela '+longo(S.reg[k].t)+' · '+esc(S.app)+' '+longo(S.reg[k].a)+'</small></div><button class="btn s mini ed" data-k="'+k+'" aria-label="Editar">✎</button><button class="btn r mini ex" data-k="'+k+'" aria-label="Excluir">🗑</button></div>').join(''):'<div class="msg">Nenhum registro. Use a aba Registrar.</div>')+'</div>';
   document.querySelectorAll('.ed').forEach(b=>b.onclick=()=>{tela.data=b.dataset.k;tela.aba='reg';render()});
   document.querySelectorAll('.ex').forEach(b=>b.onclick=()=>{if(confirm('Excluir o registro de '+br(b.dataset.k)+'?')){delete S.reg[b.dataset.k];salvar();render()}});
 }
-
+ 
 /* ---------- Janela e backup ---------- */
 function abrir(h){$('#folha').innerHTML=h;$('#fundo').style.display='flex'}
 function fechar(){$('#fundo').style.display='none'}
@@ -189,9 +205,9 @@ $('#fundo').onclick=e=>{if(e.target.id==='fundo')fechar()};
 function reiniciar(){
   if(!confirm('Reiniciar os dados do TEMPO DE TELA? Isso apaga todos os registros e volta aos exemplos iniciais. As outras páginas não são afetadas.'))return;
   try{localStorage.removeItem(CHAVE)}catch(e){}
-  S=exemplo();salvar();tela.data=HOJE;fechar();render();
+  S=exemplo();salvar();tela.data=HOJE;tela.semana=semanaIni(HOJE);fechar();render();
 }
-
+ 
 function abrirBackup(){
   abrir('<h3>Backup</h3><label>Copie este texto e guarde em local seguro (ou baixe o arquivo)</label><textarea id="bt" rows="6" readonly>'+esc(JSON.stringify(S))+'</textarea>'+
     '<div class="fl" style="margin-bottom:14px"><button class="btn s" id="bc" style="flex:1">Copiar</button><button class="btn s" id="bd" style="flex:1">Baixar .json</button></div>'+
@@ -202,11 +218,11 @@ function abrirBackup(){
   $('#bz').onclick=reiniciar;
   $('#bc').onclick=()=>{$('#bt').select();try{document.execCommand('copy')}catch(e){}};
   $('#bd').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='backup-tempo-de-tela.json';document.body.appendChild(a);a.click();a.remove()}catch(e){}};
-  $('#bs').onclick=()=>{try{const n=JSON.parse($('#br').value);if(!n.reg)throw 0;if(!confirm('Substituir os dados atuais pelo backup?'))return;S=n;salvar();fechar();render()}catch(e){alert('Backup inválido.')}};
+  $('#bs').onclick=()=>{try{const n=JSON.parse($('#br').value);if(!n.reg)throw 0;if(!confirm('Substituir os dados atuais pelo backup?'))return;S=n;tela.semana=semanaIni(tela.semana);salvar();fechar();render()}catch(e){alert('Backup inválido.')}};
 }
-
+ 
 function irPara(url){window.location.href=encodeURI(url)}
-
+ 
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tela.aba=b.dataset.t;render()});
 $('#bBackup').onclick=abrirBackup;
 $('#lkAgenda').href=encodeURI(URL_AGENDA);
@@ -217,3 +233,4 @@ render();
 </script>
 </body>
 </html>
+ 
