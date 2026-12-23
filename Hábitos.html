@@ -74,10 +74,9 @@ label{font-size:13px;color:var(--mut)}
 </head>
 <body>
 <header class="bar">
+  <a class="lk" id="voltar" href="index.html">‹ Início</a>
   <div class="logo">🔥</div>
   <div class="tit" id="titulo">Meus hábitos</div>
-  <a class="lk" id="linkAgenda" href="index.html">📚 Agenda</a>
-  <a class="lk" id="linkTela" href="Tela.html">📱 Tela</a>
   <button class="ib" id="bBackup" title="Backup">⟳</button>
 </header>
 <nav class="tabs" id="tabs">
@@ -85,10 +84,9 @@ label{font-size:13px;color:var(--mut)}
 </nav>
 <main id="main"></main>
 <div class="fundo" id="fundo"><div class="folha" id="folha"></div></div>
-
+ 
 <script>
-const URL_AGENDA='index.html';
-const URL_TELA='Tela.html';
+const URL_INDEX='index.html';
 const CHAVE='monitor_habitos_v1';
 const MESES=['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
 const SEM=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
@@ -106,7 +104,7 @@ let S=null;
 try{S=JSON.parse(localStorage.getItem(CHAVE))}catch(e){}
 if(!S||!S.habitos)S=exemplo();
 function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(S))}catch(e){}}
-
+ 
 function exemplo(){
   const todos=[0,1,2,3,4,5,6],util=[1,2,3,4,5],ini=somar(HOJE,-20);
   const hs=[
@@ -126,7 +124,7 @@ function exemplo(){
   reg[somar(HOJE,-1)]=['ler','rev','exe','dor'].filter(x=>x!=='exe'||[1,3,5].includes(pdata(somar(HOJE,-1)).getDay()));
   return{nome:'Meus hábitos',habitos:hs,reg};
 }
-
+ 
 /* ---------- Cálculos ---------- */
 /* O hábito vale para qualquer data (passada ou futura) cujo dia da semana esteja na frequência dele */
 const agendado=(h,k)=>h.dias.includes(pdata(k).getDay());
@@ -151,10 +149,10 @@ function sequencias(h){
   for(let i=0;i<30;i++){const k=somar(HOJE,-i);if(agendado(h,k)&&(k!==HOJE||feito(h,k))){tot++;if(feito(h,k))ok++}}
   return{atual,melhor,taxa:tot?Math.round(ok/tot*100):0};
 }
-
+ 
 /* ---------- Telas ---------- */
 let tela={aba:'hoje',dia:HOJE,y:+HOJE.slice(0,4),m:+HOJE.slice(5,7)-1};
-
+ 
 function render(){
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tela.aba));
   $('#titulo').textContent=S.nome;
@@ -164,7 +162,7 @@ function rotuloDia(k){
   if(k===HOJE)return'Hoje';if(k===somar(HOJE,-1))return'Ontem';if(k===somar(HOJE,1))return'Amanhã';
   return SEM[pdata(k).getDay()];
 }
-
+ 
 function renderHoje(){
   const k=tela.dia,r=doDia(k),pct=r.tot?Math.round(r.ok/r.tot*100):0,d=pdata(k);
   let h='<div class="nav"><button id="ant" aria-label="Dia anterior">‹</button><h2>'+rotuloDia(k)+'<small>'+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+'</small></h2><button id="prox" aria-label="Próximo dia">›</button></div>';
@@ -181,7 +179,7 @@ function renderHoje(){
   if($('#vh'))$('#vh').onclick=()=>{tela.dia=HOJE;render()};
   document.querySelectorAll('.ck').forEach(b=>b.onclick=()=>alternar(b.dataset.id,k));
 }
-
+ 
 function renderCal(){
   const {y,m}=tela,prim=new Date(y,m,1).getDay(),nd=new Date(y,m+1,0).getDate();
   let h='<div class="nav"><button id="ant">‹</button><h2>'+MESES[m]+' '+y+'</h2><button id="prox">›</button></div><div class="cal">'+SEM.map(s=>'<div class="s">'+s+'</div>').join('');
@@ -197,7 +195,7 @@ function renderCal(){
   $('#prox').onclick=()=>{tela.m++;if(tela.m>11){tela.m=0;tela.y++}render()};
   document.querySelectorAll('.d[data-k]').forEach(b=>b.onclick=()=>abrirDia(b.dataset.k));
 }
-
+ 
 function abrirDia(k){
   const r=doDia(k),d=pdata(k);
   abrir('<h3>'+SEM[d.getDay()]+', '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+'</h3><p style="margin:0 0 10px;color:var(--mut)">'+r.ok+'/'+r.tot+' concluídos</p>'+
@@ -206,7 +204,7 @@ function abrirDia(k){
   $('#fc').onclick=fechar;
   document.querySelectorAll('.folha .ck').forEach(b=>b.onclick=()=>{alternar(b.dataset.id,k);abrirDia(k)});
 }
-
+ 
 function renderHab(){
   let h='<button class="btn" id="novo" style="width:100%;margin-bottom:12px">+ Novo hábito</button>';
   if(!S.habitos.length)h+='<div class="msg">Nenhum hábito ainda. Crie o primeiro.</div>';
@@ -222,7 +220,7 @@ function renderHab(){
   document.querySelectorAll('.des').forEach(b=>b.onclick=()=>mover(+b.dataset.i,+b.dataset.i+1));
   document.querySelectorAll('.ed').forEach(b=>b.onclick=()=>editar(+b.dataset.i));
 }
-
+ 
 function editar(i){
   const x=i<0?{id:uid(),nome:'',emoji:EMOJIS[0],cor:CORES[0],dias:[0,1,2,3,4,5,6],criado:HOJE}:JSON.parse(JSON.stringify(S.habitos[i]));
   function desenhar(){
@@ -244,18 +242,18 @@ function editar(i){
   }
   desenhar();
 }
-
+ 
 /* ---------- Janela e backup ---------- */
 function abrir(h){$('#folha').innerHTML=h;$('#fundo').style.display='flex'}
 function fechar(){$('#fundo').style.display='none'}
 $('#fundo').onclick=e=>{if(e.target.id==='fundo')fechar()};
-
+ 
 function reiniciar(){
   if(!confirm('Reiniciar os dados dos HÁBITOS? Isso apaga hábitos e histórico e volta aos exemplos iniciais. As outras páginas não são afetadas.'))return;
   try{localStorage.removeItem(CHAVE)}catch(e){}
   S=exemplo();salvar();tela.dia=HOJE;fechar();render();
 }
-
+ 
 function abrirBackup(){
   abrir('<h3>Backup</h3><label>Copie este texto e guarde em local seguro (ou baixe o arquivo)</label><textarea id="bt" rows="6" readonly>'+esc(JSON.stringify(S))+'</textarea>'+
     '<div class="fl" style="margin-bottom:14px"><button class="btn s" id="bc" style="flex:1">Copiar</button><button class="btn s" id="bd" style="flex:1">Baixar .json</button></div>'+
@@ -268,17 +266,16 @@ function abrirBackup(){
   $('#bd').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='backup-habitos.json';document.body.appendChild(a);a.click();a.remove()}catch(e){}};
   $('#bs').onclick=()=>{try{const n=JSON.parse($('#br').value);if(!n.habitos||!n.reg)throw 0;if(!confirm('Substituir os dados atuais pelo backup?'))return;S=n;salvar();fechar();render()}catch(e){alert('Backup inválido.')}};
 }
-
+ 
 function irPara(url){window.location.href=encodeURI(url)}
-
+ 
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tela.aba=b.dataset.t;render()});
 $('#bBackup').onclick=abrirBackup;
-$('#linkAgenda').href=encodeURI(URL_AGENDA);
-$('#linkAgenda').onclick=e=>{e.preventDefault();irPara(URL_AGENDA)};
-$('#linkTela').href=encodeURI(URL_TELA);
-$('#linkTela').onclick=e=>{e.preventDefault();irPara(URL_TELA)};
+$('#voltar').href=URL_INDEX;
+$('#voltar').onclick=e=>{e.preventDefault();irPara(URL_INDEX)};
 $('#titulo').onclick=()=>{const n=prompt('Nome do perfil:',S.nome);if(n&&n.trim()){S.nome=n.trim();salvar();render()}};
 render();
 </script>
 </body>
 </html>
+ 
